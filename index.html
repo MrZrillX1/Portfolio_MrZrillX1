@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MR.ZRILLX1 | Full-Stack Purple Team Specialist</title>
+    <style>
+        :root {
+            --bg: #060608;
+            --card: #0d0d16;
+            --border: #1a1a2e;
+            --red: #ff3b3b;
+            --gold: #ffaa00;
+            --green: #00ff88;
+            --blue: #4488ff;
+            --purple: #aa44ff;
+            --text: #c0c0c0;
+            --text2: #707070;
+            --glow: 0 0 20px rgba(170,68,255,0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Courier New', 'Fira Code', monospace;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas Matrix Efek Hujan Kode */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.01) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.01) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            text-align: center;
+            padding: 50px 20px 30px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 35px;
+            position: relative;
+        }
+        .header h1 {
+            font-size: 2.4em;
+            color: #fff;
+            letter-spacing: 4px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,100 { text-shadow: 0 0 10px rgba(170,68,255,0.4); }
+            50% { text-shadow: 0 0 30px rgba(170,68,255,0.8), 0 0 60px rgba(255,60,60,0.3); }
+        }
+        .header h1 span { color: var(--purple); }
+        .header .alias {
+            color: var(--gold);
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+        .header .rank {
+            color: #fff;
+            font-size: 0.9em;
+            margin-top: 8px;
+            letter-spacing: 1px;
+            opacity: 0.85;
+            line-height: 1.8;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: var(--purple);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+            margin-left: 3px;
+        }
+        @keyframes blink {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .code-block {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 0.82em;
+            color: var(--green);
+            text-align: left;
+            overflow-x: auto;
+            position: relative;
+        }
+        .code-block::before {
+            content: "root@mrzrillx1:~# ./deploy-ops.sh --mode silent --all-in";
+            color: var(--purple);
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .code-line {
+            display: block;
+            padding: 1px 0;
+        }
+        .code-line .comment { color: #666; }
+        .code-line .cmd { color: var(--blue); }
+        .code-line .output { color: var(--text); }
+
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin: 25px 0 10px;
+            flex-wrap: wrap;
+        }
+        .status-item {
+            text-align: center;
+            transition: transform .2s;
+        }
+        .status-item:hover {
+            transform: translateY(-3px);
+        }
+        .status-item .num {
+            font-size: 2.2em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--purple), var(--red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .status-item .lbl {
+            font-size: 0.7em;
+            color: var(--text2);
+            letter-spacing: 1px;
+        }
+
+        .section {
+            margin: 40px 0;
+        }
+        .section h2 {
+            color: var(--gold);
+            font-size: 1.2em;
+            border-left: 3px solid var(--purple);
+            padding-left: 12px;
+            margin-bottom: 18px;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h2::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 8px;
+        }
+        .target-tag {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            transition: .2s;
+            text-align: center;
+        }
+        .target-tag:hover {
+            border-color: var(--purple);
+            box-shadow: var(--glow);
+            transform: translateY(-2px);
+        }
+        .target-tag.fire { border-left: 3px solid #ff4444; }
+        .target-tag.skull { border-left: 3px solid #ffaa00; }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 6px;
+            text-align: center;
+            transition: .2s;
+        }
+        .card:hover {
+            border-color: var(--purple);
+            transform: translateY(-2px);
+        }
+
+        .sev {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 0.75em;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        .sev.super { background: #ff000020; color: #ff3333; border: 1px solid #ff3333; }
+        .sev.crit { background: #ff440020; color: #ff6644; border: 1px solid #ff6644; }
+        .sev.high { background: #ff880020; color: #ffaa44; border: 1px solid #ffaa44; }
+        .sev.med { background: #4488ff20; color: #4488ff; border: 1px solid #4488ff; }
+
+        .sev-num {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        .sev-num.super-c { color: #ff3333; }
+        .sev-num.crit-c { color: #ff6644; }
+        .sev-num.high-c { color: #ffaa44; }
+        .sev-num.med-c { color: #4488ff; }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 10px;
+        }
+        .contact-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 6px;
+            text-align: center;
+            transition: .3s;
+        }
+        .contact-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(255,170,0,0.1);
+            transform: translateY(-3px);
+        }
+        .contact-card .platform {
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.85em;
+            margin-bottom: 4px;
+        }
+        .contact-card .user {
+            color: var(--blue);
+            font-size: 0.75em;
+            word-break: break-all;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .skill-tag {
+            background: #ffffff05;
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.82em;
+            transition: .2s;
+        }
+        .skill-tag:hover {
+            background: #ffffff10;
+            border-color: var(--purple);
+            box-shadow: var(--glow);
+        }
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .role-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 6px;
+            text-align: center;
+            transition: .2s;
+        }
+        .role-card:hover { border-color: var(--gold); }
+        .role-card .icon { font-size: 1.8em; margin-bottom: 6px; }
+        .role-card .role-name { color: #fff; font-weight: bold; font-size: 0.9em; }
+
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text2);
+            font-size: 0.78em;
+            border-top: 1px solid var(--border);
+            margin-top: 50px;
+        }
+        .footer .tagline {
+            color: var(--purple);
+            font-size: 1em;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.5em; letter-spacing: 2px; }
+            .status-bar { gap: 12px; }
+            .contact-grid { grid-template-columns: 1fr 1fr; }
+            .card-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Efek Hujan Kode Digital -->
+<canvas id="matrix-canvas"></canvas>
+<div class="bg-grid"></div>
+
+<div class="container">
+
+    <header class="header">
+        <h1>&lt;<span>MR.ZRILLX1</span>/&gt;<span class="cursor"></span></h1>
+        <p class="alias">Muhamad Nazril Ilham</p>
+        <p class="rank">Full-Stack Purple Team Specialist • Red Team • Blue Team • White Hat • Black Hat • Gray Hat</p>
+
+        <div class="status-bar">
+            <div class="status-item"><div class="num">60+</div><div class="lbl">TARGETS</div></div>
+            <div class="status-item"><div class="num">100+</div><div class="lbl">BUGS DISCOVERED</div></div>
+            <div class="status-item"><div class="num">5</div><div class="lbl">SUPER CRITICAL</div></div>
+            <div class="status-item"><div class="num">29</div><div class="lbl">CRITICAL</div></div>
+        </div>
+
+        <div class="code-block">
+            <span class="code-line output">[+] DEPLOYMENT MODE : OPERATING UNDER THE RADAR (OPSEC ENABLED)</span>
+            <span class="code-line output">[+] CAPABILITIES    : ALL-IN OFFENSIVE & DEFENSIVE SYSTEMS</span>
+            <span class="code-line output">[+] SERVICE STATUS  : SILENT PRACTITIONER // ZERO PUBLIC DRAMA</span>
+            <span class="code-line comment"># KNOWLEDGE IS WEAPON. SILENCE IS SECURITY.</span>
+        </div>
+    </header>
+
+    <!-- Roles -->
+    <section class="section">
+        <h2>🛡️ OPERATIONAL ROLES</h2>
+        <div class="roles-grid">
+            <div class="role-card"><div class="icon">🔮</div><div class="role-name">Full-Stack Purple Teamer</div></div>
+            <div class="role-card"><div class="icon">🎯</div><div class="role-name">Penetration Tester</div></div>
+            <div class="role-card"><div class="icon">🔴</div><div class="role-name">Red Team Operator</div></div>
+            <div class="role-card"><div class="icon">🔵</div><div class="role-name">Blue Team Defender</div></div>
+            <div class="role-card"><div class="icon">🤍</div><div class="role-name">White Hat Hacker</div></div>
+            <div class="role-card"><div class="icon">🖤</div><div class="role-name">Black Hat Hacker</div></div>
+            <div class="role-card"><div class="icon">🩶</div><div class="role-name">Gray Hat Hacker</div></div>
+            <div class="role-card"><div class="icon">🔍</div><div class="role-name">Elite Cyber Researcher</div></div>
+        </div>
+    </section>
+
+    <!-- Targets -->
+    <section class="section">
+        <h2>🎯 TARGETS ENGAGED</h2>
+        <div class="target-grid">
+            <span class="target-tag fire">01 · NASA 🔥</span>
+            <span class="target-tag fire">02 · OpenAI 🔥</span>
+            <span class="target-tag fire">03 · Google 🔥</span>
+            <span class="target-tag fire">04 · Meta (FB/IG/WA) 🔥</span>
+            <span class="target-tag skull">05 · Binance 💀</span>
+            <span class="target-tag">06 · Digital Ocean</span>
+            <span class="target-tag skull">07 · Fireblocks 💀</span>
+            <span class="target-tag skull">08 · Bitdefender 💀</span>
+            <span class="target-tag">09 · Internet Brands</span>
+            <span class="target-tag">10 · NewEgg</span>
+            <span class="target-tag">11 · Coupang</span>
+            <span class="target-tag">12 · Kredivo</span>
+            <span class="target-tag">13 · DANA</span>
+            <span class="target-tag">14 · Gojek</span>
+            <span class="target-tag">15 · Gopay</span>
+            <span class="target-tag">16 · Tokopedia</span>
+            <span class="target-tag">17 · Bank Jago</span>
+            <span class="target-tag">18 · Trans TV</span>
+            <span class="target-tag">19 · Rea Group</span>
+            <span class="target-tag">20 · Zendesk</span>
+            <span class="target-tag">21 · Etoro</span>
+            <span class="target-tag">22 · Anduril</span>
+            <span class="target-tag">23 · KU Leuven</span>
+            <span class="target-tag">24 · Syfe</span>
+            <span class="target-tag">25 · Plisio</span>
+            <span class="target-tag">26 · Duitku</span>
+            <span class="target-tag">27 · Short Pro</span>
+            <span class="target-tag">28 · RRQ Top Up</span>
+            <span class="target-tag">29 · Lord Top Up</span>
+            <span class="target-tag">30 · PT Goto</span>
+            <span class="target-tag">31 · Banko Plata</span>
+            <span class="target-tag">32 · Safety</span>
+            <span class="target-tag">33 · Beanstalk</span>
+            <span class="target-tag">+ 30+ Others</span>
+        </div>
+    </section>
+
+    <!-- Severity -->
+    <section class="section">
+        <h2>📊 SEVERITY BREAKDOWN</h2>
+        <div class="card-grid">
+            <div class="card">
+                <span class="sev super">SUPER CRITICAL</span>
+                <div class="sev-num super-c">5</div>
+            </div>
+            <div class="card">
+                <span class="sev crit">CRITICAL</span>
+                <div class="sev-num crit-c">29</div>
+            </div>
+            <div class="card">
+                <span class="sev high">HIGH</span>
+                <div class="sev-num high-c">13</div>
+            </div>
+            <div class="card">
+                <span class="sev med">MEDIUM</span>
+                <div class="sev-num med-c">7</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="section">
+        <h2>⚔️ TECHNICAL ARSENAL (ALL-IN CAPABILITIES)</h2>
+        <div class="skill-tags">
+            <!-- Offensive / Red Team / Hacking Tools -->
+            <span class="skill-tag" style="border-color: var(--red);">SQL Injection</span>
+            <span class="skill-tag" style="border-color: var(--red);">IDOR Exploitation</span>
+            <span class="skill-tag" style="border-color: var(--red);">XSS (Stored/Reflected)</span>
+            <span class="skill-tag" style="border-color: var(--red);">RCE (Remote Code Execution)</span>
+            <span class="skill-tag" style="border-color: var(--red);">WAF Bypass Techniques</span>
+            <span class="skill-tag" style="border-color: var(--red);">NULL BYTE Injection (%00)</span>
+            <span class="skill-tag" style="border-color: var(--red);">JWT Exploitation & Tampering</span>
+            <span class="skill-tag" style="border-color: var(--red);">Token & Credentials Leakage</span>
+            <span class="skill-tag" style="border-color: var(--red);">Memory Corruption Exploits</span>
+            <span class="skill-tag" style="border-color: var(--red);">Broken Object Level Authorization (BOLA)</span>
+            <span class="skill-tag" style="border-color: var(--red);">Automated Fuzzing</span>
+            <span class="skill-tag" style="border-color: var(--red);">Endpoint Discovery</span>
+
+            <!-- Defensive / Blue Team / Audits -->
+            <span class="skill-tag" style="border-color: var(--blue);">Blue Team Defense</span>
+            <span class="skill-tag" style="border-color: var(--blue);">Incident Response Mitigation</span>
+            <span class="skill-tag" style="border-color: var(--blue);">Secure Source Code Review</span>
+            <span class="skill-tag" style="border-color: var(--blue);">C++ Code Audit</span>
+            <span class="skill-tag" style="border-color: var(--blue);">Patching & Vulnerability Fixes</span>
+            <span class="skill-tag" style="border-color: var(--blue);">Network Traffic Analysis</span>
+
+            <!-- Environments / Targets Scope -->
+            <span class="skill-tag" style="border-color: var(--gold);">Web Application Security</span>
+            <span class="skill-tag" style="border-color: var(--gold);">API Security Auditing</span>
+            <span class="skill-tag" style="border-color: var(--gold);">Android Application Security</span>
+            <span class="skill-tag" style="border-color: var(--gold);">Desktop Application Security</span>
+            <span class="skill-tag" style="border-color: var(--gold);">IoT Firmware Security</span>
+            <span class="skill-tag" style="border-color: var(--gold);">Web3 Smart Contract Audits</span>
+
+            <!-- Programming / Automation / Terminal -->
+            <span class="skill-tag" style="border-color: var(--green);">Python Scripting (Custom Exploit/Wordlist Gen)</span>
+            <span class="skill-tag" style="border-color: var(--green);">Bash Automation Scripts</span>
+            <span class="skill-tag" style="border-color: var(--green);">Termux Advanced Environment Management</span>
+            <span class="skill-tag" style="border-color: var(--green);">Cryptographic Library Compilation</span>
+
+            <!-- Pentest Tooling -->
+            <span class="skill-tag">Burp Suite Professional</span>
+            <span class="skill-tag">Subfinder</span>
+            <span class="skill-tag">httpx</span>
+            <span class="skill-tag">Nuclei Vulnerability Scanner</span>
+            <span class="skill-tag">SQLMap</span>
+            <span class="skill-tag">ffuf (Fast Fuzzing)</span>
+            <span class="skill-tag">Sn1per Framework</span>
+        </div>
+    </section>
+
+    <!-- Connect -->
+    <section class="section">
+        <h2>📬 CONNECT</h2>
+        <div class="contact-grid">
+            <div class="contact-card">
+                <div class="platform">📧 Gmail</div>
+                <div class="user">muhamadnazrililham793@gmail.com</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">💬 Telegram</div>
+                <div class="user">@ItsMeZrillX1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🔗 LinkedIn</div>
+                <div class="user">Muhamad Nazril Ilham</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🐙 GitHub</div>
+                <div class="user">MrZrillX1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🐛 Bugcrowd</div>
+                <div class="user">Mr_Zrill_X1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🔍 YesWeHack</div>
+                <div class="user">Mr_Zrill_X_1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🛡️ HackerOne</div>
+                <div class="user">mr_zrillx1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">⛓️ Immunefi</div>
+                <div class="user">Mr_ZrillX1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🎯 Intigriti</div>
+                <div class="user">mr_zrill_x1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">💻 HackTheBox</div>
+                <div class="user">MrZrillX1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🔐 HackenProof</div>
+                <div class="user">MrZrillX1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🧪 PortSwigger</div>
+                <div class="user">Mr.ZrillX1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🐝 BugBase.ai</div>
+                <div class="user">mr_zrillx1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🦊 Meta BBP</div>
+                <div class="user">Muhamad Nazril Ilham</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🎮 Discord</div>
+                <div class="user">mr_zrillx1</div>
+            </div>
+            <div class="contact-card">
+                <div class="platform">🔎 Google BBP</div>
+                <div class="user">Mr.Zrill_X1</div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p class="tagline">⚡ Full-Stack Purple Team Specialist — Operating in the Shadows ⚡</p>
+        <p>© 2026 MR.ZRILLX1 | Built with Terminal & Tears | Secured Profile</p>
+        <p style="margin-top:8px;color:#444;"># No Drama. Pure Technical Sovereignty.</p>
+    </footer>
+
+</div>
+
+<!-- Script Efek Codingan Hujan Kode Vertikal -->
+<script>
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Karakter acak gabungan simbol siber, biner, dan hex
+    const words = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ◈◆◇♦☠☣⚡⚙🛠⚔🛡⚖🔓🔒🔍🔎".split("");
+    const fontSize = 14;
+    let columns = canvas.width / fontSize;
+    let drops = Array(Math.floor(columns)).fill(1);
+
+    window.addEventListener('resize', () => {
+        columns = canvas.width / fontSize;
+        drops = Array(Math.floor(columns)).fill(1);
+    });
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(6, 6, 8, 0.05)'; // Menghapus layar perlahan untuk efek jejak blur
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Kasih warna ungu/merah tipis acak khas tema siber kamu
+        ctx.font = fontSize + 'px monospace';
+
+        for (let i = 0; i < drops.length; i++) {
+            const text = words[Math.floor(Math.random() * words.length)];
+            
+            // Variasi warna gradasi siber (Utama ungu, ada hint merah/hijau siber)
+            const rand = Math.random();
+            if (rand > 0.85) ctx.fillStyle = '#ff3b3b'; // Merah
+            else if (rand > 0.70) ctx.fillStyle = '#00ff88'; // Hijau biner
+            else ctx.fillStyle = '#aa44ff'; // Ungu dominan
+
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+    }
+
+    setInterval(drawMatrix, 33); // Mengatur kecepatan jatuhnya kode (33ms)
+</script>
+
+</body>
+</html>
